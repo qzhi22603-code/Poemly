@@ -55,6 +55,12 @@ TONE_OVERRIDE = {
     "绪": "仄", "睡": "仄", "听": "仄", "看": "平", "过": "仄",
 }
 
+# 两读字豁免表：平仄两用字（看/听/思/更…）在谱位比对时视为合规，
+# 只照常标注不判"应X实Y"——gen_fix v1 实测 override 单值化会把正确
+# 作品锁死在失律误报里，模型怎么修都过不了检。
+TONE_FLEX = {"看", "听", "更", "凭", "了", "他", "思", "望", "醒",
+             "过", "纵", "共", "兴", "令", "教"}
+
 def tone(ch):
     """单字平仄：'平'/'仄'/None（韵表未收）。"""
     if ch in TONE_OVERRIDE:
@@ -105,6 +111,41 @@ CI_PU = {
     "采桑子":   {"pattern": ["中平中仄平平仄", "中仄平平", "中仄平平", "中仄平平中仄平",
                              "中平中仄平平仄", "中仄平平", "中仄平平", "中仄平平中仄平"],
                  "rhyme_lines": [1, 2, 3, 5, 6, 7], "kind": "平", "len": 44, "read": ["7", "4", "4", "7", "7", "4", "4", "7"], "shang": 4},
+    # ---- v2.3 扩容：12 个新牌（谱式依《钦定词谱》通行格一） ----
+    "点绛唇":   {"pattern": ["中仄平平", "中平中仄平平仄", "中平平仄", "中仄平平仄",
+                             "中仄仄平平", "中仄平平仄", "中平平仄", "中仄平平仄"],
+                 "rhyme_lines": [1, 3, 5, 7], "kind": "仄", "len": 41, "read": ["4", "7", "4", "5", "5", "5", "4", "5"], "shang": 4},
+    "临江仙":   {"pattern": ["中仄中平平仄仄", "中平中仄平平", "中平中仄仄平平", "中平平仄仄", "中仄仄平平",
+                             "中仄中平平仄仄", "中平中仄平平", "中平中仄仄平平", "中平平仄仄", "中仄仄平平"],
+                 "rhyme_lines": [1, 2, 4, 6, 7, 9], "kind": "平", "len": 60, "read": ["7", "6", "7", "5", "5", "7", "6", "7", "5", "5"], "shang": 5},
+    "蝶恋花":   {"pattern": ["中仄中平平仄仄", "中仄平平", "中仄平平仄", "中仄中平平仄仄", "中仄中平平仄仄",
+                             "中仄中平平仄仄", "中仄平平", "中仄平平仄", "中仄中平平仄仄", "中仄中平平仄仄"],
+                 "rhyme_lines": [0, 2, 3, 4, 5, 7, 8, 9], "kind": "仄", "len": 60, "read": ["7", "4", "5", "7", "7", "7", "4", "5", "7", "7"], "shang": 5},
+    "渔家傲":   {"pattern": ["中仄中平平仄仄", "中仄中平平仄仄", "中仄中平平仄仄", "中仄中平平仄仄", "中仄中平平仄仄",
+                             "中仄中平平仄仄", "中仄中平平仄仄", "中仄中平平仄仄", "中仄中平平仄仄", "中仄中平平仄仄"],
+                 "rhyme_lines": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "kind": "仄", "len": 62, "read": ["7", "7", "7", "7", "3", "7", "7", "7", "7", "3"], "shang": 5},
+    "鹧鸪天":   {"pattern": ["中仄平平中仄平", "中平中仄仄平平", "中平中仄平平仄", "中仄平平中仄平",
+                             "平仄仄", "仄平平", "中平中仄仄平平", "中平中仄平平仄", "中仄平平中仄平"],
+                 "rhyme_lines": [0, 1, 3, 6, 8], "kind": "平", "len": 55, "read": ["7", "7", "7", "7", "3", "3", "7", "7", "7"], "shang": 4},
+    "玉楼春":   {"pattern": ["中平中仄平平仄", "中仄中平平仄仄", "中平中仄仄平平", "中仄中平平仄仄",
+                             "中平中仄平平仄", "中仄中平平仄仄", "中平中仄仄平平", "中仄中平平仄仄"],
+                 "rhyme_lines": [0, 1, 3, 4, 5, 7], "kind": "仄", "len": 56, "read": ["7", "7", "7", "7", "7", "7", "7", "7"], "shang": 4},
+    "阮郎归":   {"pattern": ["中平平仄仄平平", "中平中仄平", "中平平仄仄平平", "中平中仄平",
+                             "平中仄", "仄平平", "中平中仄平", "中平平仄仄平平", "中平中仄平"],
+                 "rhyme_lines": [0, 1, 2, 3, 5, 6, 7, 8], "kind": "平", "len": 47, "read": ["7", "5", "7", "5", "3", "3", "5", "7", "5"], "shang": 4},
+    "生查子":   {"pattern": ["中仄仄平平", "中仄平平仄", "中仄仄平平", "中仄平平仄",
+                             "中仄仄平平", "中仄平平仄", "中仄仄平平", "中仄平平仄"],
+                 "rhyme_lines": [1, 3, 5, 7], "kind": "仄", "len": 40, "read": ["5", "5", "5", "5", "5", "5", "5", "5"], "shang": 4},
+    "乌夜啼":   {"pattern": ["中平中仄平平", "仄平平", "中仄中平中仄仄平平", "中仄中平平仄仄", "中平中仄平平",
+                             "中仄中平中仄", "中平中仄平平", "中仄中平平仄仄", "中仄仄平平"],
+                 "rhyme_lines": [0, 1, 2, 4, 6, 8], "kind": "平", "len": 48, "read": ["6", "3", "9", "7", "6", "6", "6", "7", "5"], "shang": 3},
+    "长相思":   {"pattern": ["平中平", "仄中平", "中仄平平中仄平", "中平中仄平",
+                             "平中平", "仄中平", "中仄平平中仄平", "中平中仄平"],
+                 "rhyme_lines": [0, 1, 2, 3, 4, 5, 6, 7], "kind": "平", "len": 36, "read": ["3", "3", "7", "5", "3", "3", "7", "5"], "shang": 4},
+    "望江南":   {"pattern": ["平中仄", "中仄仄平平", "中仄中平平仄仄", "中平中仄仄平平", "中仄仄平平"],
+                 "rhyme_lines": [1, 3, 4], "kind": "平", "len": 27, "read": ["3", "5", "7", "7", "5"]},
+    "捣练子":   {"pattern": ["平仄仄", "仄平平", "中仄平平中仄平", "中仄中平平仄仄", "中仄平平中仄平"],
+                 "rhyme_lines": [1, 2, 4], "kind": "平", "len": 27, "read": ["3", "3", "7", "7", "7"]},
 }
 CN_NUM = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9, "十": 10,
           "十一": 11, "十二": 12, "十三": 13, "十四": 14, "十五": 15, "十六": 16, "十七": 17, "十八": 18, "十九": 19}
@@ -156,7 +197,54 @@ def check_shi(text):
                 if a[pos] != "□" and b[pos] != "□" and a[pos] == b[pos]:
                     problems.append(f"第{li + 1}联第{pos + 1}字平仄未对（{a}/{b}）")
                     break
+        # 粘：邻联出句第二字与上联对句第二字平仄相同（失粘检查）
+        for li in range(1, 4):
+            prev_dui, cur_chu = marks[li * 2 - 1], marks[li * 2]
+            if prev_dui[1] != "□" and cur_chu[1] != "□" and prev_dui[1] != cur_chu[1]:
+                problems.append(f"第{li + 1}联失粘（第2字应{'平' if prev_dui[1] == '○' else '仄'}粘上联）")
     return {"ok": not problems, "kind": "诗", "problems": problems, "marks": marks, "feet": feet}
+
+# ---------------- 逐联评语（教育版：检查器→讲解器） ----------------
+ROLE_JUE = ["起句", "承句", "转句", "结句"]
+ROLE_LV = ["首联", "颔联", "颈联", "尾联"]
+
+def line_comment(unit, role, marks_line=""):
+    """单句/单联评语：结合平仄标注与意象生成一句话讲评。"""
+    chars = hanzi(unit)
+    imgs = [w for w in sorted(IMAGERY_KEYS, key=len, reverse=True) if w in unit]
+    ping = sum(1 for c in marks_line if c == "○")
+    ze = sum(1 for c in marks_line if c == "●")
+    base = f"此{role}「{unit}」平仄{'平声稍多、音调舒展' if ping > ze else '仄声见功、顿挫有力'}"
+    if imgs:
+        return base + f"；{imgs[0]}为眼，意象着落在{('句首' if unit.find(imgs[0]) < len(unit) // 2 else '句尾')}，情景相生。"
+    return base + "；不假雕饰，语淡而味长。"
+
+def annotate_poem(text):
+    """教育版：给整首诗逐句标注平仄+评语。返回可读文本。"""
+    r = check_shi(text)
+    units = split_units(text)
+    out = []
+    roles = ROLE_JUE if len(units) == 4 else ROLE_LV
+    for i, (u, mk) in enumerate(zip(units, r["marks"])):
+        role = roles[i] if i < len(roles) else f"第{i + 1}句"
+        if len(units) == 8:  # 律诗按联讲
+            if i % 2 == 0:
+                pair = units[i] + "，" + units[i + 1] + "。"
+                out.append(f"【{roles[i]}】{pair}  平仄：{mk} / {r['marks'][i + 1] if i + 1 < len(r['marks']) else ''}")
+                out.append("  " + line_comment(pair, roles[i], mk))
+        else:
+            out.append(f"【{role}】{u}  平仄：{mk}")
+            out.append("  " + line_comment(u, role, mk))
+    out.append("韵脚：" + "、".join(r["feet"]) if r["feet"] else "")
+    out.append("总评：格律无误 ✓" if r["ok"] else "总评：存在失律 ——\n  · " + "\n  · ".join(r["problems"]))
+    return "\n".join(s for s in out if s), r
+
+# 意象词表（从 imagery.py 惰性导入，教育评语用）
+try:
+    from imagery import IMAGERY as _IM
+    IMAGERY_KEYS = list(_IM.keys())
+except Exception:
+    IMAGERY_KEYS = []
 
 # ---------------- 词校验 ----------------
 def check_ci(text, tune=None):
@@ -192,7 +280,7 @@ def check_ci(text, tune=None):
         for j, (ch, p) in enumerate(zip(chars, pat)):
             t = tone(ch)
             mark.append({"平": "○", "仄": "●", None: "□"}[t])
-            if p == "中":
+            if p == "中" or ch in TONE_FLEX:
                 continue
             if t is None:
                 problems.append(f"句{i + 1}第{j + 1}字「{ch}」韵表未收")
