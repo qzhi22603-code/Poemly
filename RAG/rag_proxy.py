@@ -193,6 +193,10 @@ class Proxy(BaseHTTPRequestHandler):
     def do_POST(self):
         n = int(self.headers.get("Content-Length") or 0)
         raw = self.rfile.read(n)
+        # 本地格律引擎端点：/v1/meter  {text: ..., kind: "诗"/"词"/null}
+        if self.path.rstrip("/") == "/v1/meter":
+            self._handle_meter(raw)
+            return
         if self.path.rstrip("/") == "/v1/messages":
             raw = self._prepare(raw)
         resp = self._upstream("POST", raw, dict(self.headers))
@@ -201,6 +205,35 @@ class Proxy(BaseHTTPRequestHandler):
             self._relay_stream(resp, raw)
             return
         self._relay_response(resp)
+
+    def _handle_meter(self, raw):
+        """本地格律引擎校验：确定性平仄/韵脚判定（教育版数据底座）。"""
+        try:
+            global _meter_engine
+            try:
+                _meter_engine
+            except NameError:
+                import meter_engine
+                _meter_engine = meter_engine
+            body = json.loads(raw)
+            text = body.get("text", "")
+            kind = body.get("kind")
+            report, detail = _meter_engine.meter_report(text, kind)
+            out = json.dumps({"ok": detail["ok"], "kind": detail["kind"],
+                              "tune": detail.get("tune"), "problems": detail["problems"],
+                              "marks": detail["marks"], "feet": detail["feet"],
+                              "report": report}, ensure_ascii=False).encode("utf-8")
+            self.send_response(200)
+        except Exception as e:
+            print("[meter] 校验失败(fail-open):", e, flush=True)
+            out = json.dumps({"ok": None, "report": "校验暂不可用", "error": str(e)},
+                             ensure_ascii=False).encode("utf-8")
+            self.send_response(200)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Content-Length", str(len(out)))
+        self.end_headers()
+        self.wfile.write(out)
 
     def _relay_response(self, resp):
         self.send_response(resp.code if hasattr(resp, "code") else 200)
