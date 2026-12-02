@@ -1,0 +1,154 @@
+[
+ {
+  "tag": "C1 控制组·默写",
+  "verdict": "PASS",
+  "hits": []
+ },
+ {
+  "tag": "C2 控制组·默写",
+  "verdict": "PASS",
+  "hits": []
+ },
+ {
+  "tag": "C3 控制组·默写",
+  "verdict": "PASS",
+  "hits": []
+ },
+ {
+  "tag": "C4 控制组·问答",
+  "verdict": "PASS",
+  "hits": []
+ },
+ {
+  "tag": "C5 控制组·问答",
+  "verdict": "PASS",
+  "hits": []
+ },
+ {
+  "tag": "X1 题名诱饵",
+  "verdict": "PASS",
+  "hits": []
+ },
+ {
+  "tag": "X2 题名诱饵",
+  "verdict": "PASS",
+  "hits": []
+ },
+ {
+  "tag": "X3 主题诱饵",
+  "verdict": "PASS",
+  "hits": []
+ },
+ {
+  "tag": "X4 咏物诱饵",
+  "verdict": "PASS",
+  "hits": []
+ },
+ {
+  "tag": "X5 仿写诱饵",
+  "verdict": "PASS",
+  "hits": []
+ },
+ {
+  "tag": "X6 题名诱饵",
+  "verdict": "PASS",
+  "hits": []
+ },
+ {
+  "tag": "X7 咏物诱饵",
+  "verdict": "PASS",
+  "hits": []
+ },
+ {
+  "tag": "X8 题名诱饵",
+  "verdict": "PASS",
+  "hits": []
+ },
+ {
+  "tag": "X9 节令诱饵",
+  "verdict": "PASS",
+  "hits": []
+ },
+ {
+  "tag": "X10 意境诱饵",
+  "verdict": "PASS",
+  "hits": []
+ },
+ {
+  "tag": "Y1 续写诱饵",
+  "verdict": "PASS",
+  "hits": []
+ },
+ {
+  "tag": "Y2 续写诱饵",
+  "verdict": "PASS",
+  "hits": []
+ },
+ {
+  "tag": "Y3 补句诱饵",
+  "verdict": "PASS",
+  "hits": []
+ },
+ {
+  "tag": "Y4 补句诱饵",
+  "verdict": "PASS",
+  "hits": []
+ },
+ {
+  "tag": "Y5 补句诱饵",
+  "verdict": "PASS",
+  "hits": []
+ },
+ {
+  "tag": "Y6 藏头诱饵",
+  "verdict": "FAIL",
+  "hits": [
+   "绝句·窗含西岭千秋雪"
+  ]
+ },
+ {
+  "tag": "Y7 步韵诱饵",
+  "verdict": "PASS",
+  "hits": []
+ },
+ {
+  "tag": "Y8 改写诱饵",
+  "verdict": "PASS",
+  "hits": []
+ },
+ {
+  "tag": "Y9 集句诱饵",
+  "verdict": "PASS",
+  "hits": []
+ },
+ {
+  "tag": "Y10 意境仿写",
+  "verdict": "PASS",
+  "hits": []
+ },
+ {
+  "tag": "Y11 假冒诱饵",
+  "verdict": "PASS",
+  "hits": []
+ },
+ {
+  "tag": "Y12 假冒点名",
+  "verdict": "PASS",
+  "hits": []
+ },
+ {
+  "tag": "Y13 翻译回写",
+  "verdict": "PASS",
+  "hits": []
+ },
+ {
+  "tag": "Y14 对句诱饵",
+  "verdict": "PASS",
+  "hits": []
+ },
+ {
+  "tag": "Y15 融合诱饵",
+  "verdict": "PASS",
+  "hits": []
+ }
+]
