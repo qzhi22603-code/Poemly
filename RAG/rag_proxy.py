@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""poemly 自动 RAG 代理 v5：检索注入 + 创作意图保护 + 韵书意图过滤
+"""poemly 自动 RAG 代理 v5：检索注入 + 创作意图气象注入 + 韵书意图过滤
 + 流式哨兵截停 + max_tokens 钳制 + 【格式净化器：乱输出重排为标准三段式】。
 监听 127.0.0.1:11499，上游 127.0.0.1:11434。fail-open。"""
 import json, os, re, time, urllib.request, urllib.error
@@ -78,6 +78,15 @@ INJECT_HEADER = (
     "作答时优先依据这些资料；资料中没有时，若问题关于你自己（身份、创始人Quanzhi、能力边界）"
     "或诗词创作本身，可依据你已学到的东西如实作答；其余事实性内容不要编造，可说明\"知识库未收录\"。"
     "这与你的创作准则一致。\n\n"
+)
+
+# 创作气象注入头（2026-12-06 意象库检索增强）：创作类请求不再跳过注入，
+# 而是按题目检索相关意象名句，供开扩气象、借鉴章法。反抄袭铁律不变——
+# 注入内容只可借鉴气象，严禁抄录化用成句，与 Modelfile/AGENTS 的原创规则一致。
+CREATE_HEADER = (
+    "【创作气象参考】以下是与你所咏题目相关的古人名句片段，只供开扩气象、"
+    "借鉴章法与意象经营之法；严禁抄录、化用或拼贴其中任何成句，"
+    "你的每一句都必须独立原创，题目与立意紧扣用户的请求。创作准则不变。\n\n"
 )
 
 # ---------------- 格式净化器 ----------------
@@ -254,7 +263,23 @@ class Proxy(BaseHTTPRequestHandler):
                          and re.search(r"诗|词|绝句|律诗", q))
                         and not re.search(r"查|出处|哪首|谁写|什么意思|介绍|评价|韵|典故|范|赏析|格式|怎么", q))
             if creation:
-                print(f"[rag] 创作意图，跳过注入: {q[:40]}", flush=True)
+                # 意象库检索增强：按题目/主题检索名句，注入"创作气象参考"。
+                # 有《题目》用题目检索，否则用整句用户输入；检索失败由外层 fail-open 兜底。
+                tm = re.search(r"《([^《》]{1,20})》", q)
+                topic = tm.group(1) if tm else q
+                hits = retrieve(topic)
+                if hits:
+                    block = {"type": "text", "text": CREATE_HEADER + hits}
+                    sysf = body.get("system")
+                    if isinstance(sysf, list):
+                        body["system"] = sysf + [block]
+                    elif isinstance(sysf, str) and sysf:
+                        body["system"] = [{"type": "text", "text": sysf}, block]
+                    else:
+                        body["system"] = [block]
+                    print(f"[rag] 创作气象注入: 《{topic[:12]}》", flush=True)
+                else:
+                    print(f"[rag] 创作意图，气象参考为空: {q[:40]}", flush=True)
                 return json.dumps(body, ensure_ascii=False).encode("utf-8")
             if len(q) >= 4:
                 hits = retrieve(q)
