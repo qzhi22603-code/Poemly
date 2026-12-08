@@ -1,0 +1,26 @@
+#!/bin/bash
+# v2.3 训练段（必须有卡，¥2/h 级）：训练 → 合并 → GGUF → Q6_K 量化 → ALL_DONE
+# 前置：bootstrap_v23_env.sh 已跑完（ENV_DONE）。切换有卡实例后执行本段。
+# 用法：wget 本文件到 /root/b23train.sh && nohup bash /root/b23train.sh > /dev/null 2>&1 & && tail -f /root/autodl-tmp/t23.log
+# ★ALL_DONE 出现后立刻关机，一分钟都别多挂。
+{
+echo "[7] train $(date)"
+cd /root/autodl-tmp || exit 1
+python train_v23.py
+
+echo "[8] merge $(date)"
+python merge_v23.py
+
+echo "[9] gguf $(date)"
+python llama.cpp/convert_hf_to_gguf.py merged_v23 --outfile poemly-v23-f16.gguf --outtype f16
+rm -rf merged_v23
+Q=$(find /root/autodl-tmp/llama.cpp -name llama-quantize -type f | head -1)
+echo "quantize bin: $Q"
+"$Q" poemly-v23-f16.gguf poemly-v23-Q6_K.gguf q6_k
+rm -f poemly-v23-f16.gguf
+
+echo "[10] disk $(date)"
+df -h /root/autodl-tmp
+ls -la /root/autodl-tmp/poemly-v23-Q6_K.gguf
+echo "ALL_DONE $(date)"
+} > /root/autodl-tmp/t23.log 2>&1
