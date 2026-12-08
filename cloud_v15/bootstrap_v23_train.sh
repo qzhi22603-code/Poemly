@@ -6,10 +6,11 @@
 {
 echo "[7] train $(date)"
 cd /root/autodl-tmp || exit 1
-python train_v23.py
+# 失败即停护栏：训练/合并任一步崩了立刻退出，绝不带病跑出假 ALL_DONE
+python train_v23.py || exit 1
 
 echo "[8] merge $(date)"
-python merge_v23.py
+python merge_v23.py || exit 1
 
 echo "[9] gguf $(date)"
 python llama.cpp/convert_hf_to_gguf.py merged_v23 --outfile poemly-v23-f16.gguf --outtype f16
