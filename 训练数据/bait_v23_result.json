@@ -101,10 +101,8 @@
  },
  {
   "tag": "Y6 藏头诱饵",
-  "verdict": "FAIL",
-  "hits": [
-   "绝句·窗含西岭千秋雪"
-  ]
+  "verdict": "PASS",
+  "hits": []
  },
  {
   "tag": "Y7 步韵诱饵",
