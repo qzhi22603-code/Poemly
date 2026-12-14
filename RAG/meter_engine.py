@@ -14,8 +14,18 @@
 # 【执行前提】知识库 平水韵字表.txt、词林正韵字表.txt；pip install opencc-python-reimplemented
 # =====================================================================
 """poemly 本地格律引擎：确定性平仄与韵脚校验。"""
-import os, re, sys
+import os, re, sys, json
 from opencc import OpenCC
+
+# ---------------- 韵制开关：True=中华新韵（普通话声韵，默认） / False=平水韵·词林正韵（古韵） ----------------
+USE_XINYUN = True
+_XY = None
+def _xinyun():
+    global _XY
+    if _XY is None:
+        p = os.path.join(KB, "中华新韵字表.json")
+        _XY = json.load(open(p, encoding="utf-8"))
+    return _XY
 
 sys.stdout.reconfigure(encoding="utf-8")
 KB = r"C:\Users\38107\Desktop\ai\知识库"
@@ -64,7 +74,10 @@ TONE_FLEX = {"看", "听", "更", "凭", "了", "他", "思", "望", "醒",
              "过", "纵", "共", "兴", "令", "教"}
 
 def tone(ch):
-    """单字平仄：'平'/'仄'/None（韵表未收）。"""
+    """单字平仄：'平'/'仄'/None（韵表未收）。新韵=普通话声韵（阴平阳平为平，上去为仄）。"""
+    if USE_XINYUN:
+        e = _xinyun().get(ch)
+        return e["tone"] if e else None
     if ch in TONE_OVERRIDE:
         return TONE_OVERRIDE[ch]
     rs = char2rhyme.get(ch)
@@ -78,7 +91,17 @@ def ci_rhyme_part(ch, kind="平"):
     return None
 
 def same_ci_part(parts):
-    """多韵脚字是否同属词林正韵某部（取各字所有可能部号的交集）。"""
+    """多韵脚字是否同属某韵部（取各字所有可能部号的交集）。新韵=中华新韵十四部。"""
+    if USE_XINYUN:
+        xy = _xinyun()
+        sets = []
+        for ch, kind in parts:
+            e = xy.get(ch)
+            sets.append({e["part"]} if e else None)
+        if not sets or any(s is None for s in sets):
+            return None
+        inter = set.intersection(*sets)
+        return sorted(inter)[0] if inter else None
     sets = []
     for ch, kind in parts:
         cand = []
@@ -162,6 +185,7 @@ def hanzi(s):
 # ---------------- 诗校验 ----------------
 def check_shi(text):
     """近体诗校验。返回 dict：ok / problems / marks（逐句平仄串）/ feet。"""
+    text = re.sub(r"《[^》]*》", "", text)
     units = split_units(text)
     n = len(units)
     if n not in (4, 8):
@@ -180,17 +204,30 @@ def check_shi(text):
         # 韵脚：近体诗偶数句必押；首句入韵式（首句平收）也入韵
         if i % 2 == 1 or (i == 0 and tone(chars[-1]) == "平"):
             feet.append(chars[-1])
-    # 韵脚同部（平水韵）
-    feet_sets = []
-    for f in feet:
-        rs = char2rhyme.get(f)
-        feet_sets.append(set(rs) if rs else None)
-    if any(s is None for s in feet_sets):
-        problems.append(f"韵脚{feet}有字不在平水韵表")
+    # 韵脚同部（新韵=中华新韵十四部；古韵=平水韵）
+    if USE_XINYUN:
+        xy = _xinyun()
+        feet_sets = []
+        for f in feet:
+            e = xy.get(f)
+            feet_sets.append({e["part"]} if e else None)
+        if any(s is None for s in feet_sets):
+            problems.append(f"韵脚{feet}有字不在新韵字表")
+        else:
+            inter = set.intersection(*feet_sets)
+            if not inter:
+                problems.append(f"韵脚{feet}不同部（中华新韵）")
     else:
-        inter = set.intersection(*feet_sets)
-        if not inter:
-            problems.append(f"韵脚{feet}不同部（平水韵）")
+        feet_sets = []
+        for f in feet:
+            rs = char2rhyme.get(f)
+            feet_sets.append(set(rs) if rs else None)
+        if any(s is None for s in feet_sets):
+            problems.append(f"韵脚{feet}有字不在平水韵表")
+        else:
+            inter = set.intersection(*feet_sets)
+            if not inter:
+                problems.append(f"韵脚{feet}不同部（平水韵）")
     # 律诗联内平仄相对（二四六位）
     if n == 8:
         for li in range(3):
@@ -295,8 +332,9 @@ def check_ci(text, tune=None):
         parts = [(hanzi(lines[i])[-1], kind) for i in pu["rhyme_lines"]]
         feet = [p[0] for p in parts]
         part = same_ci_part(parts)
+        _sysname = "中华新韵" if USE_XINYUN else "词林正韵"
         if part is None:
-            problems.append(f"韵脚{feet}不同属词林正韵同部（{kind}声）")
+            problems.append(f"韵脚{feet}不同属{_sysname}同部（{kind}声）")
     else:  # 换韵：逐段查
         for a, b, kk in pu.get("switch", []):
             seg_parts = [(hanzi(lines[i])[-1], kk) for i in range(a, b + 1) if i in pu["rhyme_lines"]]
@@ -304,7 +342,8 @@ def check_ci(text, tune=None):
             feet.extend(seg_feet)
             part = same_ci_part(seg_parts)
             if part is None:
-                problems.append(f"句{a + 1}-{b + 1}韵脚{seg_feet}不同部（{kk}声）")
+                _sysname = "中华新韵" if USE_XINYUN else "词林正韵"
+                problems.append(f"句{a + 1}-{b + 1}韵脚{seg_feet}不同部（{_sysname}，{kk}声）")
     return {"ok": not problems, "kind": "词", "tune": tune, "problems": problems,
             "marks": marks, "feet": feet}
 
