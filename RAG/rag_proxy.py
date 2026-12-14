@@ -249,6 +249,7 @@ class Proxy(BaseHTTPRequestHandler):
         data = resp.read()
         self.send_header("Content-Type", resp.headers.get("Content-Type", "application/json"))
         self.send_header("Content-Length", str(len(data)))
+        self._cors()
         self.end_headers()
         self.wfile.write(data)
 
@@ -454,6 +455,7 @@ class Proxy(BaseHTTPRequestHandler):
             self.send_header("Content-Type", ctype)
             self.send_header("Cache-Control", "no-cache")
             self.send_header("Connection", "close")
+            self._cors()
             self.end_headers()
             try:
                 while True:
@@ -474,6 +476,7 @@ class Proxy(BaseHTTPRequestHandler):
         data = resp.read()
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
+        self._cors()
         self.end_headers()
         self.wfile.write(data)
 
