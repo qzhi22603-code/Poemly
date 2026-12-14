@@ -27,7 +27,10 @@ def _xinyun():
         _XY = json.load(open(p, encoding="utf-8"))
     return _XY
 
-sys.stdout.reconfigure(encoding="utf-8")
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+except Exception:
+    pass  # pythonw 无控制台，stdout 为 None——跳过即可
 KB = r"C:\Users\38107\Desktop\ai\知识库"
 cc = OpenCC("t2s")
 
