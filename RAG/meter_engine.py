@@ -231,11 +231,13 @@ def check_shi(text):
             inter = set.intersection(*feet_sets)
             if not inter:
                 problems.append(f"韵脚{feet}不同部（平水韵）")
-    # 律诗联内平仄相对（二四六位）
+    # 律诗联内平仄相对（二四六位；五言无第六字，越界位跳过）
     if n == 8:
         for li in range(3):
             a, b = marks[li * 2], marks[li * 2 + 1]
             for pos in (1, 3, 5):
+                if pos >= len(a) or pos >= len(b):
+                    continue
                 if a[pos] != "□" and b[pos] != "□" and a[pos] == b[pos]:
                     problems.append(f"第{li + 1}联第{pos + 1}字平仄未对（{a}/{b}）")
                     break
